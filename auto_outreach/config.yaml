@@ -1,0 +1,122 @@
+# AutoDev Outreach Configuration
+
+# LLM provider: "github" (GitHub Models API) or "ollama" (local)
+llm_provider: "github"
+
+# GitHub Models API settings
+github_models:
+  endpoint: "https://models.github.ai/inference/chat/completions"
+  model: "gpt-4o-mini"
+  timeout: 60
+
+# Ollama LLM settings (fallback / local option)
+ollama:
+  endpoint: "http://localhost:11434/api/generate"
+  model: "llama3"
+  timeout: 600
+
+# SMTP settings
+smtp:
+  server: "smtp.gmail.com"
+  port: 587
+  use_tls: true
+
+# IMAP settings
+imap:
+  server: "imap.gmail.com"
+  port: 993
+  use_ssl: true
+
+# Scraper settings
+scraper:
+  max_companies: 50
+  min_delay: 2
+  max_delay: 5
+  user_agent: "Mozilla/5.0 (compatible; AutoDevOutreach/1.0)"
+
+# Enrichment settings
+enrichment:
+  timeout: 10
+  pages:
+    - "/"
+    - "/about"
+    - "/product"
+    - "/careers"
+
+# Email finder settings
+email_finder:
+  pages:
+    - "/contact"
+    - "/about"
+    - "/team"
+  patterns:
+    - "founder@{domain}"
+    - "hello@{domain}"
+    - "contact@{domain}"
+    - "jobs@{domain}"
+    - "careers@{domain}"
+    - "info@{domain}"
+
+# Sending limits
+sending:
+  max_emails_per_day: 20
+  min_delay_seconds: 60
+  max_delay_seconds: 120
+
+# Subject line rotation — professional, not spammy
+subject_lines:
+  - "Application — Full Stack Developer"
+  - "Full Stack Developer — React, Node.js, TypeScript"
+  - "Developer application"
+  - "Software Engineer application"
+  - "Frontend Engineer — React/Next.js — Application"
+  - "Interested in joining your engineering team"
+
+# Candidate profile (used in LLM prompt)
+candidate:
+  name: "Your Name"
+  role: "Software developer"
+  skills:
+    - "Python"
+    - "JavaScript"
+    - "TypeScript"
+  projects:
+    - "Example Project — Brief description (Tech Stack)"
+
+# Database
+database:
+  path: "outreach.db"
+
+# Logging
+logging:
+  level: "INFO"
+  file: "outreach.log"
+
+# Follow-up email settings
+followup:
+  days: 5        # Days after send before sending follow-up
+  max: 2         # Max follow-ups per contact
+
+# Tech match scoring
+matching:
+  threshold: 0.0  # Minimum match_score to generate email (0 = disabled)
+
+# Email warmup (progressive daily limits for new accounts)
+warmup:
+  enabled: false
+  week1: 10      # Max emails/day during first week
+  week2: 20
+  week3: 35
+
+# Open/click tracking (requires tracking server running)
+# Start with: python -m auto_outreach.outreach tracking-server
+tracking:
+  base_url: ""   # e.g. "http://your-server:8321" — empty = tracking disabled
+
+# Location filtering (empty = all locations)
+target_locations: []
+# Example:
+# target_locations:
+#   - "India"
+#   - "Remote"
+#   - "Bangalore"

@@ -1,0 +1,41 @@
+# Environment & Secrets
+.env
+.venv/
+venv/
+env/
+
+# Database
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Logs
+*.log
+outreach.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal files (resumes, candidate profile)
+*.pdf
+candidate_profile.yaml
+
+# Memories (Copilot)
+.memories/
