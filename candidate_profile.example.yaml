@@ -1,0 +1,26 @@
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Candidate Profile â€” personal data used for email generation.
+#
+# Copy this file to candidate_profile.yaml (gitignored) and fill in YOUR
+# details. The generator pulls `candidate.skills` and `candidate.projects`
+# directly into LLM prompts; the better and more specific these are, the
+# better the generated outreach emails will be.
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+candidate:
+  name: "Your Full Name"
+  role: "Full Stack Developer"   # Or whatever role you're applying for
+  skills:
+    # List the technologies you actually ship in. Avoid filler.
+    - "TypeScript"
+    - "React"
+    - "Node.js"
+    - "Python"
+    - "PostgreSQL"
+    - "Docker"
+    # â€¦ add as many as are genuinely relevant
+  projects:
+    # 1â€“2 sentences each. Mention the stack and a concrete outcome / metric.
+    - "Project Name â€” one-line description of what it does and why it
+       matters. Stack: <list>. Optional: production scale, users, or paper."
+    - "Second Project â€” short description with stack and outcome."

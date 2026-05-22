@@ -1,24 +1,43 @@
-# Environment & Secrets
+# Environment & secrets
 .env
+.env.*
+!.env.example
 .venv/
 venv/
 env/
 
-# Database
+# Personal data (do not commit)
+candidate_profile.yaml
+*.pdf
+outreach_export_*.csv
+outreach_export_*.json
+
+# Databases & runtime artifacts
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+outreach.log
+logs/
 
 # Python
 __pycache__/
 *.pyc
 *.pyo
-*.egg-info/
-dist/
-build/
+*.pyd
 *.egg
-
-# Logs
-*.log
-outreach.log
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+htmlcov/
+.coverage
+coverage.xml
 
 # IDE
 .vscode/
@@ -33,9 +52,6 @@ outreach.log
 Thumbs.db
 desktop.ini
 
-# Personal files (resumes, candidate profile)
-*.pdf
-candidate_profile.yaml
-
-# Memories (Copilot)
+# Tooling memories / agents
+.agent/
 .memories/

@@ -1,0 +1,9 @@
+# Dev / test dependencies
+-r requirements.txt
+
+pytest==9.0.2
+pytest-mock==3.14.0
+
+# Optional linters/formatters â€” not enforced in CI but useful locally.
+ruff==0.7.4
+black==24.10.0

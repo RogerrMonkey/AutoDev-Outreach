@@ -1,0 +1,161 @@
+# AutoDev Outreach Configuration
+
+# LLM provider: NVIDIA (free tier) primary, Grok / OpenRouter / Ollama fallback chain
+llm_provider: "nvidia"
+
+# NVIDIA NIM (primary — free tier)
+nvidia:
+  endpoint: "https://integrate.api.nvidia.com/v1"
+  primary_model: "meta/llama-3.3-70b-instruct"
+  fallback_model: "meta/llama-3.1-8b-instruct"
+  timeout: 120
+
+# Grok / xAI (secondary)
+grok:
+  endpoint: "https://api.x.ai/v1"
+  model: "grok-2-latest"
+  timeout: 120
+
+# OpenRouter settings (tertiary)
+openrouter:
+  endpoint: "https://openrouter.ai/api/v1/chat/completions"
+  model: "minimax/minimax-m2.5:free"
+  timeout: 120
+
+# Ollama LLM settings (final / local option)
+ollama:
+  endpoint: "http://localhost:11434/api/generate"
+  model: "llama3"
+  timeout: 600
+
+# SMTP settings
+smtp:
+  server: "smtp.gmail.com"
+  port: 587
+  use_tls: true
+
+# IMAP settings
+imap:
+  server: "imap.gmail.com"
+  port: 993
+  use_ssl: true
+
+# Scraper settings
+scraper:
+  max_companies: 50
+  min_delay: 2
+  max_delay: 5
+  user_agent: "Mozilla/5.0 (compatible; AutoDevOutreach/1.0)"
+  filter_large_companies: true
+  max_employee_estimate: 500
+  default_yc_batch: ""
+
+# Enrichment settings
+enrichment:
+  timeout: 10
+  max_workers: 5
+  pages:
+    - "/"
+    - "/about"
+    - "/product"
+    - "/careers"
+
+# Email finder settings
+email_finder:
+  use_hunter: true
+  use_apollo: true
+  use_github: false
+  pages:
+    - "/contact"
+    - "/about"
+    - "/team"
+    - "/careers"
+    - "/jobs"
+    - "/hiring"
+  patterns:
+    - "founder@{domain}"
+    - "hello@{domain}"
+    - "contact@{domain}"
+    - "jobs@{domain}"
+    - "careers@{domain}"
+    - "info@{domain}"
+
+# Email quality controls
+email_quality:
+  skip_careers_emails: false
+  min_confidence_threshold: 0.50
+  prefer_personal_emails: true
+  use_hunter: true
+  use_apollo: true
+  use_github: false
+
+# Company targeting controls
+targeting:
+  filter_large_companies: true
+  prefer_hiring_companies: true
+  preferred_stages: ["seed", "series_a", "series_b"]
+
+# Sending limits
+sending:
+  max_emails_per_day: 20
+  min_delay_seconds: 60
+  max_delay_seconds: 120
+
+# Subject line rotation — professional, not spammy
+subject_lines:
+  - "Joining {company} as a developer - application"
+  - "Full Stack + Blockchain dev - open to roles at {company}"
+  - "Developer application - {company}"
+  - "Application - Full Stack Developer"
+  - "Quick note re: {company} engineering roles"
+  - "Developer looking to contribute at {company}"
+
+# Candidate profile (used in LLM prompt)
+candidate:
+  name: "Your Name"
+  role: "Software developer"
+  skills:
+    - "Python"
+    - "JavaScript"
+    - "TypeScript"
+  projects:
+    - "Example Project — Brief description (Tech Stack)"
+
+# Database
+database:
+  path: "outreach.db"
+
+# Logging
+logging:
+  level: "INFO"
+  file: "outreach.log"
+
+# Follow-up email settings
+followup:
+  days: 5        # Days after send before sending follow-up
+  max: 2         # Max follow-ups per contact
+
+# Tech match scoring
+matching:
+  threshold: 0.0  # Minimum match_score to generate email (0 = disabled)
+
+# Email warmup (progressive daily limits for new accounts)
+warmup:
+  enabled: false
+  week1: 10      # Max emails/day during first week
+  week2: 20
+  week3: 35
+  sustained: 35  # Daily cap once warmup completes (week 4+)
+
+# Open/click tracking (requires tracking server running)
+# Start with: python -m autodev_outreach.cli tracking-server
+tracking:
+  base_url: ""   # e.g. "http://your-server:8321" — empty = tracking disabled
+
+# Location filtering (empty = all locations)
+target_locations: []
+# Example:
+# target_locations:
+#   - "India"
+#   - "Remote"
+#   - "Bangalore"

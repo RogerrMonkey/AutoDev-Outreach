@@ -1,240 +1,158 @@
 # AutoDev Outreach
 
-**Fully automated cold outreach system for developers seeking startup opportunities.**
+Automated, local-first developer outreach pipeline. It scrapes startup company sources, enriches company data, finds emails, generates personalized outreach with an LLM fallback chain, sends via Gmail SMTP, and tracks replies via IMAP. Everything runs on a laptop with SQLite storage.
 
-Discovers companies, enriches data from their websites, finds contact emails, generates personalized cold emails using AI, sends them via SMTP, and tracks replies — all running locally.
+## What it does
 
----
+- Collects companies from multiple sources (YC, India, Crunchbase, LinkedIn, GitHub Trending)
+- Enriches company profiles by scraping websites
+- Discovers contact emails via APIs and site parsing, with pattern-based fallbacks
+- Generates outreach emails with provider fallback (NVIDIA NIM, Grok, OpenRouter, Ollama)
+- Sends emails with rate limits and randomized delays
+- Tracks replies and updates statuses
+- Provides a Streamlit dashboard and export commands
 
-## Features
+## Architecture at a glance
 
-- **Multi-source company discovery** — Scrapes Y Combinator directory (via Algolia API) and Indian startup ecosystem
-- **Website enrichment** — Extracts product descriptions, tech stacks, founder names, and hiring signals from company websites
-- **3-tier email discovery** — Scrapes contact pages, generates pattern-based emails, and falls back to common addresses with confidence scoring
-- **AI-powered email generation** — Uses GitHub Models API (GPT-4o-mini) or local Ollama (llama3, mistral, etc.) to generate unique, personalized emails
-- **Email quality guardrails** — 50+ banned phrase detection, few-shot examples, humanization pass, retry logic on validation failure
-- **Anti-spam protections** — Daily send limits, random delays, subject line rotation, email warmup progression
-- **Follow-up automation** — Generates and sends follow-up emails after configurable waiting periods
-- **Reply tracking** — Monitors inbox via IMAP and updates contact status automatically
-- **Streamlit dashboard** — Real-time metrics, pipeline funnel, historical charts, and segment filtering
-- **Fully configurable** — YAML config + environment variables, no hardcoded values
-- **Resume attachment support** — Attach PDF resume to outgoing emails
+Pipeline stages:
 
----
+1. Scrape sources -> companies
+2. Enrich websites -> product + keywords
+3. Find emails -> contacts
+4. Generate emails -> outreach_emails
+5. Send -> SMTP
+6. Track replies -> IMAP
 
-## Architecture
-
-```
-Company Sources ──► Scraper ──► Database ──► Enrichment ──► Email Finder
-                                                                │
-                                                                ▼
-Reply Monitor ◄── SMTP Sender ◄── AI Email Generator ◄── Contact + Company Data
-```
-
-All data stored locally in SQLite. AI generation via GitHub Models API or local Ollama. No third-party email platforms.
-
----
+State is stored in `outreach.db` and all stages are independently runnable.
 
 ## Requirements
 
 - Python 3.11+
-- Gmail account with [App Password](https://support.google.com/accounts/answer/185833)
-- **One of:**
-  - [GitHub Personal Access Token](https://github.com/settings/tokens) with Models access (recommended)
-  - [Ollama](https://ollama.ai) installed and running locally
+- Optional: Ollama running locally for the final LLM fallback
+- Gmail account with App Passwords enabled for SMTP/IMAP
 
----
-
-## Quick Start
+## Quick start
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/autodev-outreach.git
-cd autodev-outreach
-
-# 2. Create virtual environment
+# 1) Create venv and install deps
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate   # macOS/Linux
-
-# 3. Install dependencies
+.venv\Scripts\activate
 pip install -r requirements.txt
 
-# 4. Configure environment
-cp .env.example .env          # macOS/Linux
-copy .env.example .env        # Windows
-# Edit .env with your credentials and profile info
+# 2) Configure secrets and profile
+copy .env.example .env
+copy candidate_profile.example.yaml candidate_profile.yaml
 
-# 5. Customize your profile
-# Edit auto_outreach/config.yaml — set your name, skills, projects, and subject lines
-
-# 6. Preview the full pipeline (no emails sent)
-python -m auto_outreach.outreach run --dry-run
-
-# 7. Run for real
-python -m auto_outreach.outreach run
+# 3) Run a dry pipeline
+python -m autodev_outreach.cli run --dry-run
 ```
-
----
 
 ## Configuration
 
-### Environment Variables (`.env`)
+- `autodev_outreach/config.yaml` holds defaults for providers, scraping, sending limits, and tracking.
+- `.env` holds secrets (API keys, Gmail credentials).
+- `candidate_profile.yaml` is used by the generator to personalize email content.
 
-| Variable | Description |
-|----------|-------------|
-| `SMTP_EMAIL` | Gmail address for sending |
-| `SMTP_PASSWORD` | Gmail app password |
-| `IMAP_EMAIL` | Gmail address for reply tracking |
-| `IMAP_PASSWORD` | Gmail app password |
-| `LLM_PROVIDER` | `github` (recommended) or `ollama` |
-| `GITHUB_MODELS_TOKEN` | GitHub PAT with Models access |
-| `SENDER_NAME` | Your name (used in email signature) |
-| `GITHUB_URL` | Your GitHub profile link |
-| `PORTFOLIO_URL` | Your portfolio website |
-| `RESUME_URL` | Link to your online resume |
-| `LINKEDIN_URL` | Your LinkedIn profile |
-| `PHONE` | Your phone number (optional) |
-| `RESUME_PATH` | Path to resume PDF for attachment |
+Common `.env` variables:
 
-### Settings (`auto_outreach/config.yaml`)
+```
+SMTP_EMAIL=your_email@gmail.com
+SMTP_PASSWORD=your_gmail_app_password
+IMAP_EMAIL=your_email@gmail.com
+IMAP_PASSWORD=your_gmail_app_password
+NVIDIA_API_KEY=...
+GROK_API_KEY=...
+OPENROUTER_API_KEY=...
+HUNTER_API_KEY=...
+APOLLO_API_KEY=...
+GITHUB_PAT=...
+SENDER_NAME=Your Name
+GITHUB_URL=https://github.com/yourprofile
+PORTFOLIO_URL=https://yourportfolio.com
+RESUME_URL=https://yourresume.com
+LINKEDIN_URL=https://linkedin.com/in/yourprofile
+```
 
-Customize: LLM model, daily send limits, delays, subject lines, candidate profile (name, role, skills, projects), scraper settings, and more.
+## CLI commands
 
----
+All commands are available via `python -m autodev_outreach.cli <command>`.
 
-## CLI Commands
+Core pipeline:
+
+```
+# Scrape sources
+scrape
+scrape-india
+scrape-crunchbase
+scrape-linkedin
+scrape-github-trending
+
+# Enrich and find contacts
+enrich
+find-emails
+find-founder-emails --company "Acme" --save
+
+# Generate and send
+generate
+send --dry-run
+track
+follow-up --dry-run
+
+# Run full pipeline
+run --dry-run
+```
+
+Operations:
+
+```
+# Dashboard
+python -m autodev_outreach.cli dashboard
+
+# Tracking server
+python -m autodev_outreach.cli tracking-server --port 8321
+
+# Stats and exports
+python -m autodev_outreach.cli stats
+python -m autodev_outreach.cli export --format csv
+
+# Reset data (requires confirmation)
+python -m autodev_outreach.cli reset --stage emails --confirm
+```
+
+## Data and outputs
+
+- `outreach.db` stores companies, contacts, and outreach emails
+- `outreach.log` captures run logs
+- `outreach_export_*.csv` / `outreach_export_*.json` are export outputs
+
+All of the above are gitignored by default.
+
+## Project layout
+
+```
+autodev_outreach/
+  cli.py
+  config.yaml
+  dashboard.py
+  tracking_server.py
+  core/
+  pipeline/
+  scrapers/
+  tests/
+```
+
+## Tests
 
 ```bash
-python -m auto_outreach.outreach scrape          # Scrape YC companies
-python -m auto_outreach.outreach scrape-india    # Scrape Indian tech companies
-python -m auto_outreach.outreach enrich          # Enrich company data from websites
-python -m auto_outreach.outreach find-emails     # Discover contact emails
-python -m auto_outreach.outreach generate        # Generate personalized emails via LLM
-python -m auto_outreach.outreach send            # Send pending emails
-python -m auto_outreach.outreach send --dry-run  # Preview without sending
-python -m auto_outreach.outreach track           # Check for replies via IMAP
-python -m auto_outreach.outreach followup        # Generate & send follow-up emails
-python -m auto_outreach.outreach stats           # Show outreach statistics
-python -m auto_outreach.outreach dashboard       # Launch Streamlit dashboard
-python -m auto_outreach.outreach run             # Full pipeline
-python -m auto_outreach.outreach run --dry-run   # Full pipeline (preview only)
+python -m pytest autodev_outreach/tests/ -v --tb=short
 ```
 
----
+## Safety and privacy
 
-## Project Structure
-
-```
-auto_outreach/
-├── config.py              # Config loader (YAML + .env)
-├── config.yaml            # Default configuration values
-├── outreach.py            # CLI entry point (argparse)
-├── dashboard.py           # Streamlit analytics dashboard
-├── scraper/
-│   ├── yc_scraper.py      # Y Combinator company scraper
-│   └── india_scraper.py   # Indian startup scraper
-├── enrichment/
-│   └── website_parser.py  # Website data enrichment
-├── email_finder/
-│   └── finder.py          # Email discovery (scrape + patterns)
-├── ai/
-│   └── generator.py       # LLM email generator (GitHub Models / Ollama)
-├── sender/
-│   └── smtp_sender.py     # SMTP email sender with anti-spam
-├── tracker/
-│   ├── database.py        # SQLite CRUD operations
-│   └── schema.sql         # Database schema
-├── reply_monitor/
-│   └── imap_reader.py     # IMAP reply monitor
-└── tests/
-    └── *.py               # Unit & integration tests
-```
-
----
-
-## Anti-Spam Safety
-
-- Max 20 emails/day (configurable, with warmup progression)
-- Random 60–120 second delay between sends
-- Every email body is uniquely LLM-generated
-- Subject lines rotate automatically
-- Banned phrase detection prevents generic/robotic emails
-- `--dry-run` mode for safe testing
-
----
-
-## Running Tests
-
-```bash
-python -m pytest tests/ -v
-```
-
-All tests mock external dependencies (HTTP, SMTP, IMAP, LLM) and run without network access.
-
----
-
-## Dashboard
-
-Launch the Streamlit analytics dashboard:
-
-```bash
-python -m auto_outreach.outreach dashboard
-```
-
-Displays key metrics, email status breakdown, pipeline funnel, response rates, and historical trends.
-
----
-
-## Roadmap
-
-See [improvements](#suggested-improvements) below for planned enhancements.
-
-### Suggested Improvements
-
-**Email Quality & Deliverability**
-- Integrate email verification APIs (ZeroBounce, Hunter.io) to validate addresses before sending
-- Add SPF/DKIM/DMARC validation checks
-- Implement bounce tracking and auto-removal of invalid addresses
-- A/B test subject lines and email templates with conversion tracking
-- Add sentiment analysis on generated emails before sending
-
-**AI & Personalization**
-- Fine-tune models on successful outreach emails that got replies
-- Implement RAG (Retrieval-Augmented Generation) with company data for deeper personalization
-- Multi-turn conversation support for reply handling
-- Dynamic tone adjustment based on company culture analysis
-- Use embeddings to match candidate skills to company tech stack more intelligently
-
-**Data Pipeline**
-- Add more company sources (LinkedIn Jobs API, Glassdoor, Crunchbase, AngelList)
-- Implement incremental scraping (only fetch new/updated companies)
-- Add data validation and cleaning pipeline
-- Company deduplication using fuzzy matching
-- Scrape job postings to target companies actively hiring for relevant roles
-
-**Infrastructure & Reliability**
-- Add retry queues with exponential backoff for failed sends
-- Implement proper task scheduling (APScheduler or Celery)
-- Add health checks and monitoring alerts
-- Containerize with Docker for consistent deployment
-- Add CI/CD pipeline with automated testing
-
-**Security & Compliance**
-- Add unsubscribe link generation and tracking
-- CAN-SPAM / GDPR compliance features
-- Rate limiting per domain (not just daily totals)
-- Email content scanning for compliance before sending
-
-**Analytics & Intelligence**
-- Track open rates (via tracking pixel)
-- Click-through rate tracking for portfolio/resume links
-- Response time analytics
-- Best time-to-send optimization
-- Company engagement scoring
-
----
+- Never commit `.env` or `candidate_profile.yaml`
+- Do not commit `outreach.db` or logs
+- Use Gmail App Passwords instead of your main account password
 
 ## License
 
-MIT
+MIT license
